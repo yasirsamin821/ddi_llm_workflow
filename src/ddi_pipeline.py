@@ -3,7 +3,7 @@ import time
 from itertools import combinations
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-from data_ingestion import find_interaction_fastest
+from src.fda_data.data_ingestion import find_interaction_fastest
 from llm import analyze_drug_interaction
 
 

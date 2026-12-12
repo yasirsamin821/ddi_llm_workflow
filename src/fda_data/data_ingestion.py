@@ -2,8 +2,8 @@ import time
 import threading
 from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
 
-from ingest_data_structured import find_interactions              # table search
-from ingest_data_unstructured import drug_interaction_sentences   # paragraph search
+from src.fda_data.ingest_data_structured import find_interactions              # table search
+from src.fda_data.ingest_data_unstructured import drug_interaction_sentences   # paragraph search
 
 
 def find_interaction_fastest(drug_a, drug_b, max_labels=50, grace_seconds=5,

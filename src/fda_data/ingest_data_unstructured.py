@@ -1,7 +1,6 @@
 import re
 
-from openfda_client import iter_labels
-
+from src.fda_data.openfda_client import iter_labels
 
 def find_sentences(paragraph, keyword):
     """Return the sentences in `paragraph` that contain `keyword` (case-insensitive)."""

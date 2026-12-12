@@ -3,8 +3,7 @@ import re
 
 from bs4 import BeautifulSoup
 
-from openfda_client import iter_labels
-
+from src.fda_data.openfda_client import iter_labels
 
 # ------------------------------- PARSING -----------------------------------
 
