@@ -9,6 +9,7 @@ from sqlalchemy import text
 from app.database.database import get_db
 
 from app.routers import auth
+from app.routers import prescriptions
 
 
 app = FastAPI(
@@ -19,6 +20,7 @@ app = FastAPI(
 )
 
 app.include_router(auth.router)
+app.include_router(prescriptions.router)
 
 
 @app.get("/")
