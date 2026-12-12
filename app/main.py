@@ -1,5 +1,12 @@
 from fastapi import FastAPI
 from app.core.config import settings
+from sqlalchemy import text
+from app.database.database import engine
+from fastapi import Depends
+from sqlalchemy.orm import Session
+from sqlalchemy import text
+
+from app.database.database import get_db
 
 app = FastAPI(
     title=settings.APP_NAME,
@@ -20,4 +27,30 @@ def root():
 def health_check():
     return {
         "status": "healthy"
+    }
+
+@app.get("/db-health")
+def database_health():
+    try:
+        with engine.connect() as connection:
+            connection.execute(text("SELECT 1"))
+
+        return {
+            "status": "healthy",
+            "database": "connected"
+        }
+
+    except Exception:
+        return {
+            "status": "unhealthy",
+            "database": "disconnected"
+        }
+
+@app.get("/db-test")
+def database_test(db: Session = Depends(get_db)):
+    result = db.execute(text("SELECT version()"))
+
+    return {
+        "database": "connected",
+        "version": result.scalar()
     }

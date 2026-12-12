@@ -12,3 +12,8 @@ pypdf
 beautifulsoup4
 requests
 httpx
+
+# Database
+sqlalchemy
+psycopg[binary]
+alembic
