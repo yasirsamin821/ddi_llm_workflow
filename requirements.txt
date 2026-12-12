@@ -1,0 +1,14 @@
+# API
+fastapi
+uvicorn[standard]
+
+# Configuration
+pydantic-settings
+python-dotenv
+
+# Existing DDI pipeline
+groq
+pypdf
+beautifulsoup4
+requests
+httpx
