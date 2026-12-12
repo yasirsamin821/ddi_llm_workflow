@@ -17,3 +17,9 @@ httpx
 sqlalchemy
 psycopg[binary]
 alembic
+
+# Authentication
+pwdlib[argon2]
+PyJWT
+
+email-validator

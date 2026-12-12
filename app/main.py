@@ -8,12 +8,17 @@ from sqlalchemy import text
 
 from app.database.database import get_db
 
+from app.routers import auth
+
+
 app = FastAPI(
     title=settings.APP_NAME,
     description="A prescription drug-drug interaction analysis platform.",
     version=settings.APP_VERSION,
     debug=settings.DEBUG
 )
+
+app.include_router(auth.router)
 
 
 @app.get("/")
