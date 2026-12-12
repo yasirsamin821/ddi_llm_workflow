@@ -19,6 +19,11 @@ from app.core.security.dependencies import get_current_user
 from src.parse_pdf import extract_drug_names
 from src.ddi_pipeline import process_drugs
 
+from fastapi.responses import StreamingResponse
+import json
+
+from src.ddi_pipeline import stream_process_drugs
+
 router = APIRouter(
     prefix="/prescriptions",
     tags=["Prescriptions"]
@@ -44,6 +49,12 @@ def serialize_ddi_results(results):
         }
 
     return serialized
+
+def format_sse(event):
+    event_name = event["event"]
+    data = json.dumps(event["data"], ensure_ascii=False)
+
+    return f"event: {event_name}\ndata: {data}\n\n"
 
 
 @router.post("/upload", status_code=status.HTTP_201_CREATED)
@@ -143,3 +154,72 @@ async def upload_prescription(
         "ddi_results": ddi_results,
         "status": prescription.status
         }
+
+@router.post("/analyze-stream")
+async def analyze_stream(
+    file: UploadFile = File(...),
+    current_user: User = Depends(get_current_user),
+):
+    if Path(file.filename or "").suffix.lower() != ".pdf":
+        raise HTTPException(status_code=400, detail="Only PDF files are allowed")
+
+    content = await file.read(MAX_FILE_SIZE + 1)
+
+    if len(content) > MAX_FILE_SIZE:
+        raise HTTPException(status_code=413, detail="File exceeds the 5 MB limit")
+
+    if not content.startswith(b"%PDF-"):
+        raise HTTPException(status_code=400, detail="Invalid PDF file")
+
+    filename = f"{uuid.uuid4()}.pdf"
+    user_upload_dir = UPLOAD_DIR / str(current_user.id)
+    user_upload_dir.mkdir(parents=True, exist_ok=True)
+    file_path = user_upload_dir / filename
+
+    file_path.write_bytes(content)
+    await file.close()
+
+    try:
+        drugs = extract_drug_names(str(file_path))
+
+        if len({drug.strip().lower() for drug in drugs if drug.strip()}) < 2:
+            raise HTTPException(
+                status_code=400,
+                detail="At least two different drugs are required"
+            )
+
+    except HTTPException:
+        file_path.unlink(missing_ok=True)
+        raise
+
+    except Exception:
+        file_path.unlink(missing_ok=True)
+        raise HTTPException(status_code=400, detail="Could not extract drugs from PDF")
+
+    def event_generator():
+        yield format_sse({
+            "event": "started",
+            "data": {
+                "filename": file.filename,
+                "drugs": drugs
+            }
+        })
+
+        try:
+            for event in stream_process_drugs(drugs):
+                yield format_sse(event)
+
+        except Exception as err:
+            yield format_sse({
+                "event": "pipeline_error",
+                "data": {"error": str(err)}
+            })
+
+    return StreamingResponse(
+        event_generator(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "X-Accel-Buffering": "no"
+        }
+    )

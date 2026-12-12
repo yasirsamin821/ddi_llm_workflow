@@ -34,7 +34,7 @@ def analyze_drug_interaction(prompt, drugs):
         "You are a medical assistant agent. From the input text, generate a "
         "human readable, easy to understand for all, Drug Drug Interaction "
         "one line summary only for these drugs (ignore other drugs): "
-        f"{drugs_text}. Plain text only, no markdown."
+        f"{drugs_text}. After the one line summary,take space, and describe it briefly for usual people to  understand easily.Plain text only, no markdown."
     )
 
     return llm(prompt=prompt, system_prompt=system_prompt)

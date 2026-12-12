@@ -24,3 +24,6 @@ Thumbs.db
 
 # Tests
 tests/
+
+# Uploaded prescription files
+uploads/

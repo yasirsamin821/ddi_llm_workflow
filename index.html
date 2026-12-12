@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DDI Analysis</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --page: #f6f7fb;
+    --surface: #fafbfc;
+    --border: #e5e7eb;
+    --text: #0f172a;
+    --muted: #64748b;
+    --accent: #4f46e5;
+    --accent-dark: #4338ca;
+    --accent-soft: #eef2ff;
+    --green: #15803d; --green-bg: #f0fdf4; --green-border: #bbf7d0;
+    --red: #b91c1c; --red-bg: #fef2f2; --red-border: #fecaca;
+    --amber: #92400e; --amber-bg: #fffbeb; --amber-border: #fde68a;
+    --neutral-bg: #f1f5f9;
+    --shadow: 0 1px 2px rgba(15,23,42,.04), 0 4px 16px rgba(15,23,42,.05);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--page); color: var(--text);
+    font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .topbar {
+    background: var(--bg); border-bottom: 1px solid var(--border);
+  }
+  .topbar-in { max-width: 880px; margin: 0 auto; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -0.01em; }
+  .logo { width: 30px; height: 30px; border-radius: 9px; background: linear-gradient(135deg, #6366f1, #4338ca); display: grid; place-items: center; color: #fff; font-size: 16px; }
+  .user-box { display: none; align-items: center; gap: 10px; font-size: .9rem; color: var(--muted); }
+  .user-box.show { display: flex; }
+  .user-box b { color: var(--text); font-weight: 600; word-break: break-all; }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 28px 16px 64px; }
+  .hero { margin-bottom: 22px; }
+  .hero h1 { font-size: 1.6rem; margin: 0 0 4px; letter-spacing: -0.02em; }
+  .hero p { margin: 0; color: var(--muted); }
+ 
+  .panel { border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 16px; background: var(--bg); box-shadow: var(--shadow); }
+  .panel h2 { font-size: .74rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 0 0 14px; font-weight: 700; }
+ 
+  /* auth */
+  .auth { max-width: 420px; margin: 24px auto 0; }
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; background: var(--neutral-bg); border-radius: 10px; padding: 4px; margin-bottom: 18px; }
+  .tab { border: 0; background: transparent; padding: 8px; border-radius: 8px; font-weight: 600; color: var(--muted); cursor: pointer; font: inherit; font-weight: 600; }
+  .tab.active { background: var(--bg); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .field { margin-bottom: 12px; }
+  label { display: block; font-size: .83rem; color: var(--muted); margin-bottom: 4px; font-weight: 500; }
+  input[type="password"], input[type="text"], input[type="email"] {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 9px;
+    font: inherit; background: var(--bg); color: var(--text);
+  }
+  input:focus { outline: 2px solid #c7d2fe; outline-offset: 0; border-color: var(--accent); }
+  button { font: inherit; padding: 9px 16px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer; font-weight: 500; }
+  button:hover:not(:disabled) { background: var(--neutral-bg); }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  button.primary:hover:not(:disabled) { background: var(--accent-dark); }
+  button.block { width: 100%; padding: 11px; margin-top: 4px; }
+  .msg { font-size: .88rem; margin-top: 12px; padding: 9px 12px; border-radius: 9px; display: none; }
+  .msg.show { display: block; }
+  .msg.err { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+  .msg.ok { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+  details.server { margin-top: 16px; font-size: .82rem; color: var(--muted); }
+  details.server summary { cursor: pointer; }
+  details.server input { margin-top: 6px; }
+ 
+  /* upload */
+  .drop { border: 2px dashed #cbd5e1; border-radius: 12px; padding: 24px 16px; text-align: center; background: var(--surface); transition: .15s; }
+  .drop.over { border-color: var(--accent); background: var(--accent-soft); }
+  .drop .big { font-size: 1.8rem; }
+  .file-name { margin-top: 6px; color: var(--muted); font-size: .92rem; word-break: break-all; }
+  .file-name.set { color: var(--text); font-weight: 600; }
+  input[type="file"] { display: none; }
+  .actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+ 
+  .banner { display: none; align-items: center; gap: 10px; padding: 11px 15px; border-radius: 12px; margin-bottom: 16px; font-size: .93rem; border: 1px solid var(--border); background: var(--neutral-bg); }
+  .banner.show { display: flex; }
+  .banner.done { background: var(--green-bg); border-color: var(--green-border); color: var(--green); font-weight: 600; }
+  .banner.error { background: var(--red-bg); border-color: var(--red-border); color: var(--red); }
+  .banner.warn { background: var(--amber-bg); border-color: var(--amber-border); color: var(--amber); }
+  .spinner { width: 16px; height: 16px; border: 2px solid #cbd5e1; border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; flex: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+ 
+  .done-bar {
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+    margin-top: 22px; padding: 18px 20px; border-radius: 14px;
+    background: linear-gradient(135deg, #16a34a, #15803d); color: #fff;
+    font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em;
+    box-shadow: 0 6px 20px rgba(22,163,74,.35);
+    animation: donePop .45s cubic-bezier(.2,1.4,.4,1);
+  }
+  .done-bar .tick { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,.22); display: grid; place-items: center; font-size: 1.2rem; flex: none; }
+  .done-bar small { display: block; font-weight: 500; font-size: .82rem; opacity: .9; }
+  @keyframes donePop { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: none; } }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { padding: 4px 12px; border: 1px solid #c7d2fe; background: var(--accent-soft); color: var(--accent-dark); border-radius: 999px; font-size: .88rem; font-weight: 500; }
+ 
+  .section-title { font-size: .74rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 22px 0 10px; font-weight: 700; }
+  .card { border: 1px solid var(--border); border-left: 4px solid #cbd5e1; border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; background: var(--bg); box-shadow: var(--shadow); animation: pop .25s ease; }
+  @keyframes pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .card.found { border-left-color: #dc2626; }
+  .card.clear { border-left-color: #16a34a; }
+  .card.failed { border-left-color: #dc2626; background: var(--red-bg); }
+  .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pair { font-weight: 700; }
+  .pair .x { color: var(--muted); font-weight: 400; margin: 0 8px; }
+  .badge { font-size: .74rem; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--neutral-bg); color: var(--muted); font-weight: 700; white-space: nowrap; }
+  .badge.green { background: var(--green-bg); border-color: var(--green-border); color: var(--green); }
+  .badge.red { background: var(--red-bg); border-color: var(--red-border); color: var(--red); }
+  .badge.amber { background: var(--amber-bg); border-color: var(--amber-border); color: var(--amber); }
+  .section { margin-top: 12px; }
+  .section h3 { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 6px; }
+  .explain { white-space: pre-wrap; background: var(--surface); border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px; font-size: .92rem; }
+  .msg-err { color: var(--red); font-size: .9rem; margin-top: 8px; }
+  .pending-line { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: .88rem; margin-top: 8px; }
+  .pending-line .spinner { width: 12px; height: 12px; }
+  .src { font-size: .85rem; color: var(--muted); white-space: pre-wrap; }
+  .result-item { border: 1px solid var(--border); border-radius: 9px; padding: 8px 11px; margin-bottom: 6px; font-size: .88rem; background: var(--bg); }
+  .result-item .rt { font-weight: 600; margin-bottom: 2px; }
+  .result-item .rb { white-space: pre-wrap; color: #334155; }
+  .empty { color: var(--muted); font-size: .9rem; }
+  details summary { cursor: pointer; color: var(--muted); font-size: .8rem; margin-top: 10px; }
+  pre { margin: 6px 0 0; white-space: pre-wrap; word-break: break-word; font-size: .78rem; background: var(--surface); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; max-height: 260px; overflow: auto; }
+  .timeline { list-style: none; margin: 0; padding: 0; font-size: .8rem; color: var(--muted); max-height: 150px; overflow: auto; }
+  .timeline li { padding: 2px 0; }
+  .timeline .t { font-family: ui-monospace, Menlo, monospace; }
+  .hidden { display: none !important; }
+  @media (max-width: 520px) { .wrap { padding: 18px 12px 48px; } .user-box span.lbl { display: none; } }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand"><div class="logo">&#9877;</div> DDI Analysis</div>
+    <div id="userBox" class="user-box">
+      <span class="lbl">Signed in as</span> <b id="userName"></b>
+      <button id="logout" type="button">Log out</button>
+    </div>
+  </div>
+</header>
+ 
+<main class="wrap">
+ 
+  <!-- AUTH VIEW -->
+  <div id="authView" class="auth">
+    <div class="hero" style="text-align:center">
+      <h1>Welcome</h1>
+      <p>Log in or create an account to check a prescription.</p>
+    </div>
+    <div class="panel">
+      <div class="tabs">
+        <button class="tab active" id="tabLogin" type="button">Log in</button>
+        <button class="tab" id="tabRegister" type="button">Create account</button>
+      </div>
+ 
+      <form id="loginForm" autocomplete="on">
+        <div id="loginFields"></div>
+        <button class="primary block" type="submit" id="loginBtn">Log in</button>
+      </form>
+ 
+      <form id="registerForm" class="hidden" autocomplete="on">
+        <div id="registerFields"></div>
+        <button class="primary block" type="submit" id="registerBtn">Create account</button>
+      </form>
+ 
+      <div id="authMsg" class="msg"></div>
+ 
+      <details class="server">
+        <summary>Server settings</summary>
+        <input id="base" type="text" value="http://127.0.0.1:8000" spellcheck="false" aria-label="API base URL">
+      </details>
+    </div>
+  </div>
+ 
+  <!-- APP VIEW -->
+  <div id="appView" class="hidden">
+    <div class="hero">
+      <h1>Check a prescription</h1>
+      <p>Upload a PDF and watch the drug interaction results stream in live.</p>
+    </div>
+ 
+    <section class="panel">
+      <h2>Prescription PDF</h2>
+      <div class="drop" id="drop">
+        <div class="big">&#128196;</div>
+        <button id="pick" type="button">Choose PDF…</button>
+        <input id="file" type="file" accept="application/pdf,.pdf">
+        <div id="fileName" class="file-name">No file selected (or drop a PDF here)</div>
+      </div>
+      <div id="fileError" class="msg err"></div>
+      <div class="actions">
+        <button id="upload" class="primary" type="button" disabled>Analyze</button>
+        <button id="cancel" type="button" class="hidden">Cancel</button>
+      </div>
+    </section>
+ 
+    <div id="banner" class="banner"></div>
+ 
+    <section class="panel hidden" id="drugsPanel">
+      <h2>Extracted drugs</h2>
+      <div id="drugs" class="chips"></div>
+    </section>
+ 
+    <section id="resultsSection" class="hidden">
+      <div class="section-title">Drug pairs</div>
+      <div id="cards"></div>
+    </section>
+ 
+    <div id="doneBar" class="done-bar hidden" role="status">
+      <div class="tick">&#10003;</div>
+      <div>Analysis complete<small id="doneSub"></small></div>
+    </div>
+ 
+    <section class="panel hidden" id="logPanel">
+      <h2>Event log</h2>
+      <ul id="timeline" class="timeline"></ul>
+    </section>
+  </div>
+</main>
+ 
+<script>
+(() => {
+  "use strict";
+ 
+  // ---------- State (memory only) ----------
+  let accessToken = "";
+  let selectedFile = null;
+  let controller = null;
+  let running = false;
+  let sawComplete = false;
+  let pairs = new Map();
+  let pairCounter = 0;
+  let loginFieldNames = ["username", "password"];
+  let registerFieldNames = null;   // null => discovered from the API schema, with fallback
+ 
+  const $ = (id) => document.getElementById(id);
+  const baseUrl = () => $("base").value.trim().replace(/\/+$/, "");
+ 
+  function h(tag, attrs, ...children) {
+    const e = document.createElement(tag);
+    if (attrs) for (const [k, v] of Object.entries(attrs)) {
+      if (k === "class") e.className = v; else if (k === "text") e.textContent = v; else e.setAttribute(k, v);
+    }
+    for (const c of children) if (c != null) e.append(c.nodeType ? c : document.createTextNode(String(c)));
+    return e;
+  }
+  const toText = (v) => (typeof v === "string" ? v : JSON.stringify(v, null, 2));
+  const norm = (s) => String(s).trim().toLowerCase();
+  const show = (el, on) => el.classList.toggle("hidden", !on);
+ 
+  function scrub(str) {
+    let s = String(str);
+    if (accessToken) s = s.split(accessToken).join("[token hidden]");
+    return s.replace(/eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]*/g, "[token hidden]");
+  }
+  function scrubDeep(v) {
+    if (typeof v === "string") return scrub(v);
+    if (Array.isArray(v)) return v.map(scrubDeep);
+    if (v && typeof v === "object") { const o = {}; for (const [k, x] of Object.entries(v)) o[k] = scrubDeep(x); return o; }
+    return v;
+  }
+ 
+  // ---------- Auth UI ----------
+  function setAuthMsg(kind, text) {
+    const m = $("authMsg");
+    m.className = "msg " + (text ? "show " + kind : "");
+    m.textContent = text || "";
+  }
+  function switchTab(which) {
+    const login = which === "login";
+    $("tabLogin").classList.toggle("active", login);
+    $("tabRegister").classList.toggle("active", !login);
+    show($("loginForm"), login);
+    show($("registerForm"), !login);
+    setAuthMsg("", "");
+  }
+  $("tabLogin").addEventListener("click", () => switchTab("login"));
+  $("tabRegister").addEventListener("click", () => switchTab("register"));
+ 
+  function prettyLabel(name) {
+    if (name === "username") return "Email or username";
+    return name.replace(/[_-]+/g, " ").replace(/^\w/, (c) => c.toUpperCase());
+  }
+  function buildFields(container, names, prefix) {
+    container.textContent = "";
+    names.forEach((n) => {
+      const type = /pass/i.test(n) ? "password" : /e-?mail/i.test(n) ? "email" : "text";
+      const id = prefix + "_" + n;
+      const ac = /pass/i.test(n) ? (prefix === "reg" ? "new-password" : "current-password") : (/e-?mail|user/i.test(n) ? "username" : "off");
+      container.append(h("div", { class: "field" },
+        h("label", { for: id, text: prettyLabel(n) }),
+        h("input", { id, name: n, type, autocomplete: ac, required: "required" })));
+    });
+  }
+ 
+  // Read the real field names from the FastAPI OpenAPI schema (falls back to sensible defaults).
+  async function discoverSchemas() {
+    let login = ["username", "password"];
+    let reg = ["email", "password"];
+    try {
+      const r = await fetch(baseUrl() + "/openapi.json");
+      const spec = await r.json();
+      const sch = spec.components && spec.components.schemas || {};
+      const lg = sch.Body_login_user_auth_login_post;
+      if (lg && lg.properties) {
+        const keys = Object.keys(lg.properties).filter((k) => ["username", "password"].includes(k));
+        if (keys.length) login = ["username", "password"].filter((k) => keys.includes(k));
+      }
+      const rg = sch.UserRegister;
+      if (rg && rg.properties) {
+        const skip = /^(id|is_active|is_admin|role|created_at|updated_at)$/;
+        const keys = Object.keys(rg.properties).filter((k) => !skip.test(k));
+        if (keys.length) reg = keys;
+      }
+    } catch (_) { /* server may be off or CORS blocking; use defaults */ }
+    loginFieldNames = login;
+    registerFieldNames = reg;
+    buildFields($("loginFields"), login, "log");
+    buildFields($("registerFields"), reg, "reg");
+  }
+  $("base").addEventListener("change", discoverSchemas);
+ 
+  function errorFromResponse(res, body) {
+    let d = body && typeof body === "object" ? (body.detail ?? body.message ?? body) : body;
+    if (Array.isArray(d)) d = d.map((x) => (x.loc ? x.loc.slice(1).join(".") + ": " : "") + (x.msg || JSON.stringify(x))).join("; ");
+    else if (d && typeof d === "object") d = JSON.stringify(d);
+    return scrub(String(d || "Request failed (" + res.status + ")"));
+  }
+  async function parseBody(res) {
+    const ct = res.headers.get("content-type") || "";
+    try { return ct.includes("json") ? await res.json() : await res.text(); } catch (_) { return null; }
+  }
+  function netError(err) {
+    return "Cannot reach the API at " + baseUrl() + ". Make sure it is running and that CORS allows this page's origin. (" + scrub(err.message || "") + ")";
+  }
+ 
+  async function doLogin(username, password) {
+    const body = new URLSearchParams();
+    body.set("username", username);
+    body.set("password", password);
+    const res = await fetch(baseUrl() + "/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json" },
+      body,
+    });
+    const data = await parseBody(res);
+    if (!res.ok) throw new Error(res.status === 401 ? "Incorrect credentials." : errorFromResponse(res, data));
+    const tok = data && (data.access_token || data.token);
+    if (!tok) throw new Error("Login succeeded but no access token was returned.");
+    accessToken = tok;
+    let label = username;
+    try {
+      const me = await fetch(baseUrl() + "/auth/me", { headers: { Authorization: "Bearer " + accessToken } });
+      if (me.ok) {
+        const u = await me.json();
+        label = u.full_name || u.name || u.username || u.email || label;
+      }
+    } catch (_) {}
+    enterApp(label);
+  }
+ 
+  $("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    setAuthMsg("", "");
+    const btn = $("loginBtn"); btn.disabled = true; btn.textContent = "Logging in…";
+    try {
+      await doLogin($("log_username").value.trim(), $("log_password").value);
+      $("loginForm").reset();
+    } catch (err) {
+      setAuthMsg("err", err instanceof TypeError ? netError(err) : err.message);
+    } finally { btn.disabled = false; btn.textContent = "Log in"; }
+  });
+ 
+  $("registerForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    setAuthMsg("", "");
+    const btn = $("registerBtn"); btn.disabled = true; btn.textContent = "Creating account…";
+    const payload = {};
+    (registerFieldNames || []).forEach((n) => { payload[n] = $("reg_" + n).value.trim ? ( /pass/i.test(n) ? $("reg_" + n).value : $("reg_" + n).value.trim()) : ""; });
+    try {
+      const res = await fetch(baseUrl() + "/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await parseBody(res);
+      if (!res.ok) throw new Error(errorFromResponse(res, data));
+      // Auto sign-in with the credentials just created.
+      const id = payload.email || payload.username || payload.user_name || "";
+      try {
+        await doLogin(id, payload.password);
+        $("registerForm").reset();
+      } catch (_) {
+        $("registerForm").reset();
+        switchTab("login");
+        setAuthMsg("ok", "Account created. Please log in.");
+      }
+    } catch (err) {
+      setAuthMsg("err", err instanceof TypeError ? netError(err) : err.message);
+    } finally { btn.disabled = false; btn.textContent = "Create account"; }
+  });
+ 
+  function enterApp(label) {
+    $("userName").textContent = label;
+    show($("userBox"), true); $("userBox").classList.add("show");
+    show($("authView"), false);
+    show($("appView"), true);
+    setAuthMsg("", "");
+    refreshUploadState();
+  }
+  function leaveApp(message) {
+    if (controller) controller.abort();
+    accessToken = "";
+    selectedFile = null; $("file").value = "";
+    $("fileName").textContent = "No file selected (or drop a PDF here)"; $("fileName").classList.remove("set");
+    resetResults();
+    $("banner").className = "banner";
+    $("userBox").classList.remove("show");
+    show($("appView"), false);
+    show($("authView"), true);
+    switchTab("login");
+    if (message) setAuthMsg(message.kind, message.text);
+  }
+  $("logout").addEventListener("click", async () => {
+    const tok = accessToken;
+    try { await fetch(baseUrl() + "/auth/logout", { method: "POST", headers: { Authorization: "Bearer " + tok } }); } catch (_) {}
+    leaveApp({ kind: "ok", text: "You have been logged out." });
+  });
+ 
+  // ---------- File selection ----------
+  function refreshUploadState() { $("upload").disabled = running || !selectedFile || !accessToken; }
+  function chooseFile(f) {
+    $("fileError").className = "msg err";
+    if (!f) return;
+    const isPdf = f.type === "application/pdf" || /\.pdf$/i.test(f.name);
+    if (!isPdf) {
+      selectedFile = null; $("file").value = "";
+      $("fileName").textContent = "No file selected"; $("fileName").classList.remove("set");
+      $("fileError").textContent = "Only PDF files are accepted."; $("fileError").className = "msg err show";
+      refreshUploadState(); return;
+    }
+    selectedFile = f;
+    $("fileName").textContent = f.name; $("fileName").classList.add("set");
+    refreshUploadState();
+  }
+  $("pick").addEventListener("click", () => $("file").click());
+  $("file").addEventListener("change", () => chooseFile($("file").files[0]));
+  const drop = $("drop");
+  ["dragenter", "dragover"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("over"); }));
+  ["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
+  drop.addEventListener("drop", (e) => chooseFile(e.dataTransfer.files[0]));
+ 
+  // ---------- Results rendering ----------
+  function setBanner(kind, text, spinner) {
+    const b = $("banner");
+    b.className = "banner show " + kind;
+    b.textContent = "";
+    if (spinner) b.append(h("div", { class: "spinner" }));
+    b.append(h("span", { text }));
+  }
+  function log(name, note) {
+    show($("logPanel"), true);
+    const t = new Date().toLocaleTimeString([], { hour12: false });
+    $("timeline").append(h("li", null, h("span", { class: "t", text: t + "  " }), name + (note ? " — " + note : "")));
+    $("timeline").scrollTop = $("timeline").scrollHeight;
+  }
+  function nameOf(x) {
+    if (x && typeof x === "object") return String(x.name ?? x.drug ?? x.generic_name ?? JSON.stringify(x));
+    return String(x);
+  }
+  function pairNames(d) {
+    if (!d || typeof d !== "object") return null;
+    const p = d.pair ?? d.drug_pair ?? d.drugs;
+    if (Array.isArray(p) && p.length >= 2) return [nameOf(p[0]), nameOf(p[1])];
+    if (typeof p === "string") {
+      const parts = p.split(/\s*(?:\+|\/|,|&|\||\bvs\.?\b|\band\b|×)\s*/i).filter(Boolean);
+      if (parts.length === 2) return parts;
+    }
+    const combos = [["drug_a","drug_b"],["drug1","drug2"],["drug_1","drug_2"],["drugA","drugB"],["first_drug","second_drug"],["a","b"]];
+    for (const [a, b] of combos) if (d[a] != null && d[b] != null) return [nameOf(d[a]), nameOf(d[b])];
+    return null;
+  }
+  function pairKey(d) {
+    const n = pairNames(d);
+    if (n) return n.map(norm).sort().join("||");
+    const id = d && (d.pair_id ?? d.pair_index ?? d.index ?? d.id);
+    return id != null ? "id:" + id : null;
+  }
+  function getCard(d) {
+    let key = pairKey(d) || ("unknown:" + (++pairCounter));
+    let p = pairs.get(key);
+    const names = pairNames(d);
+    if (!p) {
+      const title = h("div", { class: "pair" });
+      const badge = h("span", { class: "badge", text: "Pending" });
+      const body = h("div");
+      const pending = h("div", { class: "pending-line" }, h("div", { class: "spinner" }), "Searching FDA data…");
+      const el = h("div", { class: "card" }, h("div", { class: "card-head" }, title, badge), body, pending);
+      $("cards").append(el);
+      show($("resultsSection"), true);
+      p = { el, title, badge, body, pending, named: false };
+      pairs.set(key, p);
+    }
+    if (names && !p.named) {
+      p.title.textContent = "";
+      p.title.append(names[0], h("span", { class: "x", text: "×" }), names[1]);
+      p.named = true;
+    } else if (!p.named && !p.title.textContent) p.title.textContent = "Drug pair";
+    return p;
+  }
+  const setBadge = (p, t, c) => { p.badge.textContent = t; p.badge.className = "badge" + (c ? " " + c : ""); };
+  const stopPending = (p) => { if (p.pending) { p.pending.remove(); p.pending = null; } };
+  const addSection = (p, title, node) => p.body.append(h("div", { class: "section" }, h("h3", { text: title }), node));
+  const rawDetails = (d) => h("details", null, h("summary", { text: "Raw event data" }), h("pre", { text: JSON.stringify(scrubDeep(d), null, 2) }));
+  function errText(d, fb) {
+    if (d == null) return fb || "Unknown error";
+    if (typeof d === "string") return d;
+    const m = d.error ?? d.message ?? d.detail ?? d.reason;
+    return m != null ? toText(m) : (fb || JSON.stringify(d));
+  }
+  function interactionFlag(d) {
+    for (const k of ["interaction_found","has_interaction","found","interaction","interactions_found"]) if (typeof d[k] === "boolean") return d[k];
+    return null;
+  }
+  function renderResults(list) {
+    const wrap = h("div");
+    list.forEach((r) => {
+      if (r == null) return;
+      if (typeof r === "string") { wrap.append(h("div", { class: "result-item" }, h("div", { class: "rb", text: scrub(r) }))); return; }
+      const title = r.title ?? r.section ?? r.drug ?? r.drug_name ?? r.brand_name ?? r.generic_name ?? r.name;
+      let body = r.text ?? r.snippet ?? r.content ?? r.excerpt ?? r.drug_interactions ?? r.interaction ?? r.description;
+      if (Array.isArray(body)) body = body.join("\n\n");
+      const item = h("div", { class: "result-item" });
+      if (title) item.append(h("div", { class: "rt", text: scrub(nameOf(title)) }));
+      if (body) item.append(h("div", { class: "rb", text: scrub(toText(body)) }));
+      if (!title && !body) item.append(h("pre", { text: JSON.stringify(scrubDeep(r), null, 2) }));
+      wrap.append(item);
+    });
+    return wrap;
+  }
+  function stopAllPending() { pairs.forEach((p) => { stopPending(p); if (p.llmPending) { p.llmPending.remove(); p.llmPending = null; } }); }
+ 
+  const handlers = {
+    started(d) {
+      setBanner("running", "Analysis started…", true);
+      const list = d && (d.drugs ?? d.drug_names ?? d.extracted_drugs ?? d.medications);
+      if (Array.isArray(list) && list.length) {
+        show($("drugsPanel"), true);
+        $("drugs").textContent = "";
+        list.forEach((x) => $("drugs").append(h("span", { class: "chip", text: scrub(nameOf(x)) })));
+      }
+      const pl = d && (d.pairs ?? d.drug_pairs);
+      if (Array.isArray(pl)) pl.forEach((x) => getCard(Array.isArray(x) ? { pair: x } : x));
+    },
+    search_complete(d) {
+      const p = getCard(d); stopPending(p);
+      const flag = interactionFlag(d || {});
+      if (flag === true) { p.el.classList.add("found"); setBadge(p, "Interaction found", "red"); }
+      else if (flag === false) { p.el.classList.add("clear"); setBadge(p, "No interaction found", "green"); }
+      else setBadge(p, "Search complete", "green");
+      const src = d && (d.source ?? d.sources ?? d.source_info ?? d.fda_source);
+      if (src) addSection(p, "FDA source", h("div", { class: "src", text: scrub(Array.isArray(src) ? src.map(toText).join("\n") : toText(src)) }));
+      const res = d && (d.results ?? d.fda_results ?? d.matches ?? d.evidence ?? d.hits);
+      if (Array.isArray(res) && res.length) addSection(p, "Relevant FDA results", renderResults(res));
+      else if (res && typeof res === "object" && !Array.isArray(res)) addSection(p, "Relevant FDA results", renderResults([res]));
+      else if (flag === false) addSection(p, "Relevant FDA results", h("div", { class: "empty", text: "No matching interaction text in FDA labels." }));
+      if (!p.hasExplanation) {
+        p.llmPending = h("div", { class: "pending-line" }, h("div", { class: "spinner" }), "Generating explanation…");
+        p.body.append(p.llmPending);
+      }
+      p.body.append(rawDetails(d));
+    },
+    llm_complete(d) {
+      const p = getCard(d); stopPending(p);
+      if (p.llmPending) { p.llmPending.remove(); p.llmPending = null; }
+      p.hasExplanation = true;
+      const text = d && (d.explanation ?? d.llm_explanation ?? d.summary ?? d.analysis ?? d.text ?? d.response);
+      addSection(p, "Explanation", h("div", { class: "explain", text: scrub(text != null ? toText(text) : JSON.stringify(d, null, 2)) }));
+      const flag = interactionFlag(d || {});
+      if (flag === true) { p.el.classList.add("found"); setBadge(p, "Interaction found", "red"); }
+      else if (flag === false && !p.el.classList.contains("found")) { p.el.classList.add("clear"); setBadge(p, "No interaction found", "green"); }
+    },
+    llm_error(d) {
+      const p = getCard(d); stopPending(p);
+      if (p.llmPending) { p.llmPending.remove(); p.llmPending = null; }
+      p.body.append(h("div", { class: "msg-err", text: "Explanation failed: " + scrub(errText(d)) }));
+    },
+    search_timeout(d) {
+      const p = getCard(d); stopPending(p);
+      p.el.classList.add("failed"); setBadge(p, "Search timed out", "amber");
+      p.body.append(h("div", { class: "msg-err", text: scrub(errText(d, "The FDA search timed out for this pair.")) }));
+    },
+    search_error(d) {
+      const p = getCard(d); stopPending(p);
+      p.el.classList.add("failed"); setBadge(p, "Search error", "red");
+      p.body.append(h("div", { class: "msg-err", text: scrub(errText(d)) }));
+    },
+    pipeline_error(d) { stopAllPending(); setBanner("error", "Pipeline error: " + scrub(errText(d)), false); finish(); },
+    complete() {
+      sawComplete = true; stopAllPending();
+      $("banner").className = "banner";
+      const n = pairs.size;
+      $("doneSub").textContent = n ? n + (n === 1 ? " drug pair checked" : " drug pairs checked") : "";
+      show($("doneBar"), true);
+      finish();
+      $("doneBar").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    },
+  };
+ 
+  function dispatch(event, dataStr) {
+    let data = dataStr;
+    try { data = JSON.parse(dataStr); } catch (_) {}
+    log(event);
+    const fn = handlers[event];
+    if (fn) fn(data); else log("(unhandled event)", event);
+  }
+ 
+  // ---------- SSE over fetch ----------
+  function makeSSEParser(onEvent) {
+    let buf = "";
+    function emit(raw) {
+      let event = "message"; const data = [];
+      for (const line of raw.split("\n")) {
+        if (!line || line.startsWith(":")) continue;
+        const c = line.indexOf(":");
+        const field = c === -1 ? line : line.slice(0, c);
+        let value = c === -1 ? "" : line.slice(c + 1);
+        if (value.startsWith(" ")) value = value.slice(1);
+        if (field === "event") event = value; else if (field === "data") data.push(value);
+      }
+      if (data.length || event !== "message") onEvent(event, data.join("\n"));
+    }
+    return {
+      push(text) {
+        buf += text.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+        let i;
+        while ((i = buf.indexOf("\n\n")) !== -1) { const raw = buf.slice(0, i); buf = buf.slice(i + 2); emit(raw); }
+      },
+      flush() { if (buf.trim()) emit(buf); buf = ""; },
+    };
+  }
+ 
+  function resetResults() {
+    pairs = new Map(); pairCounter = 0; sawComplete = false;
+    $("cards").textContent = ""; $("drugs").textContent = ""; $("timeline").textContent = "";
+    show($("drugsPanel"), false); show($("resultsSection"), false); show($("logPanel"), false);
+    show($("doneBar"), false);
+  }
+  function finish() { running = false; show($("cancel"), false); refreshUploadState(); }
+ 
+  async function analyze() {
+    if (running || !selectedFile || !accessToken) return;
+    resetResults();
+    running = true; refreshUploadState(); show($("cancel"), true);
+    setBanner("running", "Uploading and analyzing…", true);
+    controller = new AbortController();
+    const form = new FormData();
+    form.append("file", selectedFile);
+    try {
+      const res = await fetch(baseUrl() + "/prescriptions/analyze-stream", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + accessToken, Accept: "text/event-stream" },
+        body: form,
+        signal: controller.signal,
+      });
+      if (!res.ok) {
+        const data = await parseBody(res);
+        if (res.status === 401) {
+          finish();
+          leaveApp({ kind: "err", text: "Your session has expired. Please log in again." });
+          return;
+        }
+        let msg = res.status === 413 ? "The file is too large."
+                : res.status === 415 || res.status === 422 ? "The server rejected this file."
+                : res.status === 403 ? "Access denied." : "Server error (" + res.status + ").";
+        setBanner("error", msg + " " + errorFromResponse(res, data), false);
+        finish(); return;
+      }
+      if (!res.body) throw new Error("This browser does not support streaming responses.");
+      const parser = makeSSEParser(dispatch);
+      const reader = res.body.getReader();
+      const dec = new TextDecoder("utf-8");
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        parser.push(dec.decode(value, { stream: true }));
+      }
+      parser.push(dec.decode());
+      parser.flush();
+      if (!sawComplete && running) {
+        stopAllPending();
+        setBanner("warn", "The stream ended before the analysis completed. Results above may be partial.", false);
+        finish();
+      }
+    } catch (err) {
+      stopAllPending();
+      if (err.name === "AbortError") setBanner("warn", "Analysis cancelled.", false);
+      else setBanner("error", err instanceof TypeError ? "Connection interrupted. " + netError(err) : "Error: " + scrub(err.message || ""), false);
+      finish();
+    } finally { controller = null; }
+  }
+  $("upload").addEventListener("click", analyze);
+  $("cancel").addEventListener("click", () => { if (controller) controller.abort(); });
+ 
+  // ---------- Init ----------
+  buildFields($("loginFields"), loginFieldNames, "log");
+  buildFields($("registerFields"), ["email", "password"], "reg");
+  registerFieldNames = ["email", "password"];
+  discoverSchemas();
+})();
+</script>
+</body>
+</html>
+ 
