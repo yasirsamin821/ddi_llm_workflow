@@ -4,7 +4,7 @@ from itertools import combinations
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from data_ingestion import find_interaction_fastest
-from llm import llm
+from llm import analyze_drug_interaction
 
 
 def stream_interactions_for_drugs(drugs, max_labels=50, grace_seconds=5,
@@ -71,18 +71,6 @@ def build_llm_text(a, b, hit):
         + "\n".join(lines)
     )
 
-
-def analyze_drug_interaction(prompt, drugs):
-    drugs_text = ", ".join(drugs)
-
-    system_prompt = (
-        "You are a medical assistant agent. From the input text, generate a "
-        "human readable, easy to understand for all, Drug Drug Interaction "
-        "one line summary only for these drugs (ignore other drugs): "
-        f"{drugs_text}. Plain text only, no markdown."
-    )
-
-    return llm(prompt=prompt, system_prompt=system_prompt)
 
 
 def process_drugs(drugs, max_labels=50, grace_seconds=5,

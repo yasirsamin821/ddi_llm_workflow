@@ -27,13 +27,14 @@ def llm(
     return response.choices[0].message.content
 
 
-
 def analyze_drug_interaction(prompt, drugs):
-    system_prompt = f"You are a medical assistant agent. From the input text, generate a human readeble easy to understand for all, Drug Drug Interaction one line summary only for these drugs(ignore other drugs): {drugs}:"
+    drugs_text = ", ".join(drugs)
 
-    response = llm(
-        prompt=prompt,
-        system_prompt=system_prompt
+    system_prompt = (
+        "You are a medical assistant agent. From the input text, generate a "
+        "human readable, easy to understand for all, Drug Drug Interaction "
+        "one line summary only for these drugs (ignore other drugs): "
+        f"{drugs_text}. Plain text only, no markdown."
     )
 
-    return response
+    return llm(prompt=prompt, system_prompt=system_prompt)
