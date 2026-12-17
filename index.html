@@ -39,10 +39,10 @@
   .hero { margin-bottom: 22px; }
   .hero h1 { font-size: 1.6rem; margin: 0 0 4px; letter-spacing: -0.02em; }
   .hero p { margin: 0; color: var(--muted); }
- 
+
   .panel { border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 16px; background: var(--bg); box-shadow: var(--shadow); }
   .panel h2 { font-size: .74rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 0 0 14px; font-weight: 700; }
- 
+
   /* auth */
   .auth { max-width: 420px; margin: 24px auto 0; }
   .tabs { display: grid; grid-template-columns: 1fr 1fr; background: var(--neutral-bg); border-radius: 10px; padding: 4px; margin-bottom: 18px; }
@@ -68,7 +68,7 @@
   details.server { margin-top: 16px; font-size: .82rem; color: var(--muted); }
   details.server summary { cursor: pointer; }
   details.server input { margin-top: 6px; }
- 
+
   /* upload */
   .drop { border: 2px dashed #cbd5e1; border-radius: 12px; padding: 24px 16px; text-align: center; background: var(--surface); transition: .15s; }
   .drop.over { border-color: var(--accent); background: var(--accent-soft); }
@@ -77,7 +77,7 @@
   .file-name.set { color: var(--text); font-weight: 600; }
   input[type="file"] { display: none; }
   .actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
- 
+
   .banner { display: none; align-items: center; gap: 10px; padding: 11px 15px; border-radius: 12px; margin-bottom: 16px; font-size: .93rem; border: 1px solid var(--border); background: var(--neutral-bg); }
   .banner.show { display: flex; }
   .banner.done { background: var(--green-bg); border-color: var(--green-border); color: var(--green); font-weight: 600; }
@@ -85,7 +85,7 @@
   .banner.warn { background: var(--amber-bg); border-color: var(--amber-border); color: var(--amber); }
   .spinner { width: 16px; height: 16px; border: 2px solid #cbd5e1; border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; flex: none; }
   @keyframes spin { to { transform: rotate(360deg); } }
- 
+
   .done-bar {
     display: flex; align-items: center; justify-content: center; gap: 12px;
     margin-top: 22px; padding: 18px 20px; border-radius: 14px;
@@ -99,7 +99,7 @@
   @keyframes donePop { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: none; } }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .chip { padding: 4px 12px; border: 1px solid #c7d2fe; background: var(--accent-soft); color: var(--accent-dark); border-radius: 999px; font-size: .88rem; font-weight: 500; }
- 
+
   .section-title { font-size: .74rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 22px 0 10px; font-weight: 700; }
   .card { border: 1px solid var(--border); border-left: 4px solid #cbd5e1; border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; background: var(--bg); box-shadow: var(--shadow); animation: pop .25s ease; }
   @keyframes pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
@@ -129,6 +129,25 @@
   .timeline { list-style: none; margin: 0; padding: 0; font-size: .8rem; color: var(--muted); max-height: 150px; overflow: auto; }
   .timeline li { padding: 2px 0; }
   .timeline .t { font-family: ui-monospace, Menlo, monospace; }
+  .mode-tabs { max-width: 360px; margin-bottom: 16px; }
+  .tagbox { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 10px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); cursor: text; min-height: 52px; }
+  .tagbox:focus-within { outline: 2px solid #c7d2fe; border-color: var(--accent); }
+  #tagList { display: contents; }
+  .tag { display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 12px; border-radius: 999px; background: var(--accent-soft); border: 1px solid #c7d2fe; color: var(--accent-dark); font-size: .9rem; font-weight: 500; animation: pop .15s ease; }
+  .tag-x { border: 0; background: rgba(79,70,229,.12); color: var(--accent-dark); width: 20px; height: 20px; padding: 0; border-radius: 50%; line-height: 1; font-size: 15px; cursor: pointer; display: grid; place-items: center; }
+  .tag-x:hover:not(:disabled) { background: #dc2626; color: #fff; }
+  #drugInput { flex: 1 1 160px; min-width: 120px; border: 0; outline: none; padding: 6px 4px; font: inherit; background: transparent; }
+  #drugInput:focus { outline: none; }
+  .drug-hint { font-size: .82rem; color: var(--muted); margin-top: 8px; }
+  .drug-hint.ready { color: var(--green); font-weight: 600; }
+  .or-divider { display: flex; align-items: center; gap: 12px; margin: 22px 0 18px; color: var(--muted); font-weight: 600; font-size: .85rem; text-transform: uppercase; letter-spacing: .08em; }
+  .or-divider::before, .or-divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+  .link-btn { border: 0; background: transparent; color: var(--red); padding: 4px 0; margin-top: 6px; font-size: .85rem; font-weight: 600; }
+  .link-btn:hover:not(:disabled) { background: transparent; text-decoration: underline; }
+  .lock-note { font-size: .82rem; color: var(--muted); margin-top: 8px; }
+  .drop.locked, .tagbox.locked { opacity: .5; }
+  .drop.locked { pointer-events: none; }
+  .tagbox.locked { cursor: not-allowed; background: var(--surface); }
   .hidden { display: none !important; }
   @media (max-width: 520px) { .wrap { padding: 18px 12px 48px; } .user-box span.lbl { display: none; } }
 </style>
@@ -143,9 +162,9 @@
     </div>
   </div>
 </header>
- 
+
 <main class="wrap">
- 
+
   <!-- AUTH VIEW -->
   <div id="authView" class="auth">
     <div class="hero" style="text-align:center">
@@ -157,79 +176,93 @@
         <button class="tab active" id="tabLogin" type="button">Log in</button>
         <button class="tab" id="tabRegister" type="button">Create account</button>
       </div>
- 
+
       <form id="loginForm" autocomplete="on">
         <div id="loginFields"></div>
         <button class="primary block" type="submit" id="loginBtn">Log in</button>
       </form>
- 
+
       <form id="registerForm" class="hidden" autocomplete="on">
         <div id="registerFields"></div>
         <button class="primary block" type="submit" id="registerBtn">Create account</button>
       </form>
- 
+
       <div id="authMsg" class="msg"></div>
- 
-      <details class="server">
-        <summary>Server settings</summary>
-        <input id="base" type="text" value="http://127.0.0.1:8000" spellcheck="false" aria-label="API base URL">
-      </details>
+
+      <!-- API_URL: deploy.sh rewrites the value of this hidden input with the backend tunnel URL -->
+      <input id="base" type="hidden" value="http://127.0.0.1:8000">
     </div>
   </div>
- 
+
   <!-- APP VIEW -->
   <div id="appView" class="hidden">
     <div class="hero">
       <h1>Check a prescription</h1>
       <p>Upload a PDF and watch the drug interaction results stream in live.</p>
     </div>
- 
+
     <section class="panel">
-      <h2>Prescription PDF</h2>
+      <h2>Upload PDF</h2>
+      <div id="pdfMode">
       <div class="drop" id="drop">
         <div class="big">&#128196;</div>
         <button id="pick" type="button">Choose PDF…</button>
         <input id="file" type="file" accept="application/pdf,.pdf">
         <div id="fileName" class="file-name">No file selected (or drop a PDF here)</div>
+        <button id="removeFile" type="button" class="link-btn hidden">&times; Remove PDF</button>
       </div>
       <div id="fileError" class="msg err"></div>
+      <div id="pdfLock" class="lock-note hidden"></div>
+      </div>
+
+      <div class="or-divider"><span>or</span></div>
+      <h2>Enter drugs</h2>
+      <div id="manualMode">
+        <div class="tagbox" id="tagbox">
+          <span id="tagList"></span>
+          <input id="drugInput" type="text" autocomplete="off" spellcheck="false" placeholder="Type a drug name and press Enter">
+        </div>
+        <div id="drugHint" class="drug-hint">Add at least 2 drugs (press Enter after each).</div>
+      </div>
       <div class="actions">
         <button id="upload" class="primary" type="button" disabled>Analyze</button>
         <button id="cancel" type="button" class="hidden">Cancel</button>
       </div>
     </section>
- 
+
     <div id="banner" class="banner"></div>
- 
+
     <section class="panel hidden" id="drugsPanel">
       <h2>Extracted drugs</h2>
       <div id="drugs" class="chips"></div>
     </section>
- 
+
     <section id="resultsSection" class="hidden">
       <div class="section-title">Drug pairs</div>
       <div id="cards"></div>
     </section>
- 
+
     <div id="doneBar" class="done-bar hidden" role="status">
       <div class="tick">&#10003;</div>
       <div>Analysis complete<small id="doneSub"></small></div>
     </div>
- 
+
     <section class="panel hidden" id="logPanel">
       <h2>Event log</h2>
       <ul id="timeline" class="timeline"></ul>
     </section>
   </div>
 </main>
- 
+
 <script>
 (() => {
   "use strict";
- 
+
   // ---------- State (memory only) ----------
   let accessToken = "";
   let selectedFile = null;
+  let mode = "pdf";          // "pdf" | "manual"
+  let drugs = [];            // manually entered drug names
   let controller = null;
   let running = false;
   let sawComplete = false;
@@ -237,10 +270,10 @@
   let pairCounter = 0;
   let loginFieldNames = ["username", "password"];
   let registerFieldNames = null;   // null => discovered from the API schema, with fallback
- 
+
   const $ = (id) => document.getElementById(id);
   const baseUrl = () => $("base").value.trim().replace(/\/+$/, "");
- 
+
   function h(tag, attrs, ...children) {
     const e = document.createElement(tag);
     if (attrs) for (const [k, v] of Object.entries(attrs)) {
@@ -252,7 +285,7 @@
   const toText = (v) => (typeof v === "string" ? v : JSON.stringify(v, null, 2));
   const norm = (s) => String(s).trim().toLowerCase();
   const show = (el, on) => el.classList.toggle("hidden", !on);
- 
+
   function scrub(str) {
     let s = String(str);
     if (accessToken) s = s.split(accessToken).join("[token hidden]");
@@ -264,7 +297,7 @@
     if (v && typeof v === "object") { const o = {}; for (const [k, x] of Object.entries(v)) o[k] = scrubDeep(x); return o; }
     return v;
   }
- 
+
   // ---------- Auth UI ----------
   function setAuthMsg(kind, text) {
     const m = $("authMsg");
@@ -281,7 +314,7 @@
   }
   $("tabLogin").addEventListener("click", () => switchTab("login"));
   $("tabRegister").addEventListener("click", () => switchTab("register"));
- 
+
   function prettyLabel(name) {
     if (name === "username") return "Email or username";
     return name.replace(/[_-]+/g, " ").replace(/^\w/, (c) => c.toUpperCase());
@@ -297,7 +330,7 @@
         h("input", { id, name: n, type, autocomplete: ac, required: "required" })));
     });
   }
- 
+
   // Read the real field names from the FastAPI OpenAPI schema (falls back to sensible defaults).
   async function discoverSchemas() {
     let login = ["username", "password"];
@@ -324,7 +357,7 @@
     buildFields($("registerFields"), reg, "reg");
   }
   $("base").addEventListener("change", discoverSchemas);
- 
+
   function errorFromResponse(res, body) {
     let d = body && typeof body === "object" ? (body.detail ?? body.message ?? body) : body;
     if (Array.isArray(d)) d = d.map((x) => (x.loc ? x.loc.slice(1).join(".") + ": " : "") + (x.msg || JSON.stringify(x))).join("; ");
@@ -338,7 +371,7 @@
   function netError(err) {
     return "Cannot reach the API at " + baseUrl() + ". Make sure it is running and that CORS allows this page's origin. (" + scrub(err.message || "") + ")";
   }
- 
+
   async function doLogin(username, password) {
     const body = new URLSearchParams();
     body.set("username", username);
@@ -363,7 +396,7 @@
     } catch (_) {}
     enterApp(label);
   }
- 
+
   $("loginForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     setAuthMsg("", "");
@@ -375,7 +408,7 @@
       setAuthMsg("err", err instanceof TypeError ? netError(err) : err.message);
     } finally { btn.disabled = false; btn.textContent = "Log in"; }
   });
- 
+
   $("registerForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     setAuthMsg("", "");
@@ -404,7 +437,7 @@
       setAuthMsg("err", err instanceof TypeError ? netError(err) : err.message);
     } finally { btn.disabled = false; btn.textContent = "Create account"; }
   });
- 
+
   function enterApp(label) {
     $("userName").textContent = label;
     show($("userBox"), true); $("userBox").classList.add("show");
@@ -418,6 +451,7 @@
     accessToken = "";
     selectedFile = null; $("file").value = "";
     $("fileName").textContent = "No file selected (or drop a PDF here)"; $("fileName").classList.remove("set");
+    drugs = []; $("drugInput").value = ""; renderDrugs();
     resetResults();
     $("banner").className = "banner";
     $("userBox").classList.remove("show");
@@ -431,12 +465,13 @@
     try { await fetch(baseUrl() + "/auth/logout", { method: "POST", headers: { Authorization: "Bearer " + tok } }); } catch (_) {}
     leaveApp({ kind: "ok", text: "You have been logged out." });
   });
- 
+
   // ---------- File selection ----------
-  function refreshUploadState() { $("upload").disabled = running || !selectedFile || !accessToken; }
+  function refreshUploadState() { $("upload").disabled = running || !canSubmit() || !accessToken; }
+  function canSubmit() { return mode === "pdf" ? !!selectedFile : drugs.length >= 2; }
   function chooseFile(f) {
     $("fileError").className = "msg err";
-    if (!f) return;
+    if (!f || drugs.length > 0 || $("drugInput").value.trim()) return;
     const isPdf = f.type === "application/pdf" || /\.pdf$/i.test(f.name);
     if (!isPdf) {
       selectedFile = null; $("file").value = "";
@@ -446,7 +481,7 @@
     }
     selectedFile = f;
     $("fileName").textContent = f.name; $("fileName").classList.add("set");
-    refreshUploadState();
+    updateLocks();
   }
   $("pick").addEventListener("click", () => $("file").click());
   $("file").addEventListener("change", () => chooseFile($("file").files[0]));
@@ -454,7 +489,67 @@
   ["dragenter", "dragover"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("over"); }));
   ["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
   drop.addEventListener("drop", (e) => chooseFile(e.dataTransfer.files[0]));
- 
+
+  // ---------- Input mode + manual drug tags ----------
+  // PDF and manual drugs are mutually exclusive: using one locks the other.
+  function updateLocks() {
+    const hasFile = !!selectedFile;
+    const hasDrugs = drugs.length > 0 || $("drugInput").value.trim().length > 0;
+    mode = hasFile ? "pdf" : "manual";
+    $("drugInput").disabled = hasFile;
+    $("tagbox").classList.toggle("locked", hasFile);
+    $("pick").disabled = hasDrugs;
+    $("drop").classList.toggle("locked", hasDrugs);
+    show($("removeFile"), hasFile);
+    const pl = $("pdfLock");
+    pl.textContent = hasDrugs ? "Clear the drugs below to upload a PDF instead." : "";
+    show(pl, hasDrugs);
+    const hint = $("drugHint");
+    if (hasFile) { hint.textContent = "PDF selected. Remove it to enter drugs manually."; hint.className = "drug-hint"; }
+    else if (drugs.length >= 2) { hint.textContent = drugs.length + " drugs ready to analyze."; hint.className = "drug-hint ready"; }
+    else { hint.textContent = "Add at least 2 drugs (press Enter after each)."; hint.className = "drug-hint"; }
+    refreshUploadState();
+  }
+  $("removeFile").addEventListener("click", () => {
+    selectedFile = null; $("file").value = "";
+    $("fileName").textContent = "No file selected (or drop a PDF here)"; $("fileName").classList.remove("set");
+    updateLocks();
+  });
+
+  function addDrugs(raw) {
+    raw.split(",").map((s) => s.trim()).filter(Boolean).forEach((name) => {
+      if (!drugs.some((d) => norm(d) === norm(name))) drugs.push(name);
+    });
+    renderDrugs();
+  }
+  function renderDrugs() {
+    const list = $("tagList");
+    list.textContent = "";
+    drugs.forEach((d, i) => {
+      const x = h("button", { type: "button", class: "tag-x", "aria-label": "Remove " + d, text: "×" });
+      x.addEventListener("click", (e) => { e.stopPropagation(); drugs.splice(i, 1); renderDrugs(); $("drugInput").focus(); });
+      list.append(h("span", { class: "tag" }, d, x));
+    });
+    updateLocks();
+  }
+  $("tagbox").addEventListener("click", () => $("drugInput").focus());
+  $("drugInput").addEventListener("keydown", (e) => {
+    const inp = e.target;
+    if (e.key === "Enter" || e.key === ",") {
+      e.preventDefault();
+      if (inp.value.trim()) { addDrugs(inp.value); inp.value = ""; }
+      else if (e.key === "Enter" && canSubmit() && accessToken) analyze();
+    } else if (e.key === "Backspace" && !inp.value && drugs.length) {
+      drugs.pop(); renderDrugs();
+    }
+  });
+  $("drugInput").addEventListener("input", updateLocks);
+  $("drugInput").addEventListener("blur", (e) => { if (e.target.value.trim()) { addDrugs(e.target.value); e.target.value = ""; } });
+  $("drugInput").addEventListener("paste", (e) => {
+    const t = (e.clipboardData || window.clipboardData).getData("text");
+    if (t.includes(",") || t.includes("\n")) { e.preventDefault(); addDrugs(t.replace(/\n/g, ",")); }
+  });
+
   // ---------- Results rendering ----------
   function setBanner(kind, text, spinner) {
     const b = $("banner");
@@ -544,7 +639,7 @@
     return wrap;
   }
   function stopAllPending() { pairs.forEach((p) => { stopPending(p); if (p.llmPending) { p.llmPending.remove(); p.llmPending = null; } }); }
- 
+
   const handlers = {
     started(d) {
       setBanner("running", "Analysis started…", true);
@@ -611,7 +706,7 @@
       $("doneBar").scrollIntoView({ behavior: "smooth", block: "nearest" });
     },
   };
- 
+
   function dispatch(event, dataStr) {
     let data = dataStr;
     try { data = JSON.parse(dataStr); } catch (_) {}
@@ -619,7 +714,7 @@
     const fn = handlers[event];
     if (fn) fn(data); else log("(unhandled event)", event);
   }
- 
+
   // ---------- SSE over fetch ----------
   function makeSSEParser(onEvent) {
     let buf = "";
@@ -644,7 +739,7 @@
       flush() { if (buf.trim()) emit(buf); buf = ""; },
     };
   }
- 
+
   function resetResults() {
     pairs = new Map(); pairCounter = 0; sawComplete = false;
     $("cards").textContent = ""; $("drugs").textContent = ""; $("timeline").textContent = "";
@@ -652,15 +747,16 @@
     show($("doneBar"), false);
   }
   function finish() { running = false; show($("cancel"), false); refreshUploadState(); }
- 
+
   async function analyze() {
-    if (running || !selectedFile || !accessToken) return;
+    if (running || !canSubmit() || !accessToken) return;
     resetResults();
     running = true; refreshUploadState(); show($("cancel"), true);
     setBanner("running", "Uploading and analyzing…", true);
     controller = new AbortController();
     const form = new FormData();
-    form.append("file", selectedFile);
+    if (mode === "pdf") form.append("file", selectedFile);
+    else form.append("manual_drugs", drugs.join(", "));
     try {
       const res = await fetch(baseUrl() + "/prescriptions/analyze-stream", {
         method: "POST",
@@ -675,7 +771,7 @@
           leaveApp({ kind: "err", text: "Your session has expired. Please log in again." });
           return;
         }
-        let msg = res.status === 413 ? "The file is too large."
+        let msg = res.status === 400 ? "Request not accepted." : res.status === 413 ? "The file is too large."
                 : res.status === 415 || res.status === 422 ? "The server rejected this file."
                 : res.status === 403 ? "Access denied." : "Server error (" + res.status + ").";
         setBanner("error", msg + " " + errorFromResponse(res, data), false);
@@ -706,14 +802,14 @@
   }
   $("upload").addEventListener("click", analyze);
   $("cancel").addEventListener("click", () => { if (controller) controller.abort(); });
- 
+
   // ---------- Init ----------
   buildFields($("loginFields"), loginFieldNames, "log");
   buildFields($("registerFields"), ["email", "password"], "reg");
   registerFieldNames = ["email", "password"];
   discoverSchemas();
+  updateLocks();
 })();
 </script>
 </body>
 </html>
- 

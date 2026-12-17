@@ -21,8 +21,15 @@ app = FastAPI(
 
 app.include_router(auth.router)
 app.include_router(prescriptions.router)
+from fastapi.middleware.cors import CORSMiddleware
 
-
+app.add_middleware(
+    CORSMiddleware,
+    allow_origin_regex=r"https://.*\.trycloudflare\.com",
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 @app.get("/")
 def root():
     return {

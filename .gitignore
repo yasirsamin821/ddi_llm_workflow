@@ -27,3 +27,5 @@ tests/
 
 # Uploaded prescription files
 uploads/
+
+*.log

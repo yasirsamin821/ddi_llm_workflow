@@ -1,10 +1,10 @@
 import uuid
 from pathlib import Path
-
 from fastapi import (
     APIRouter,
     Depends,
     File,
+    Form,
     HTTPException,
     UploadFile,
     status
@@ -18,7 +18,7 @@ from app.core.security.dependencies import get_current_user
 
 from src.parse_pdf import extract_drug_names
 from src.ddi_pipeline import process_drugs
-
+from src.input_processing import prepare_drug_names
 from fastapi.responses import StreamingResponse
 import json
 
@@ -157,50 +157,94 @@ async def upload_prescription(
 
 @router.post("/analyze-stream")
 async def analyze_stream(
-    file: UploadFile = File(...),
+    file: UploadFile | None = File(None),
+    manual_drugs: str | None = Form(None),
     current_user: User = Depends(get_current_user),
 ):
-    if Path(file.filename or "").suffix.lower() != ".pdf":
-        raise HTTPException(status_code=400, detail="Only PDF files are allowed")
-
-    content = await file.read(MAX_FILE_SIZE + 1)
-
-    if len(content) > MAX_FILE_SIZE:
-        raise HTTPException(status_code=413, detail="File exceeds the 5 MB limit")
-
-    if not content.startswith(b"%PDF-"):
-        raise HTTPException(status_code=400, detail="Invalid PDF file")
-
-    filename = f"{uuid.uuid4()}.pdf"
-    user_upload_dir = UPLOAD_DIR / str(current_user.id)
-    user_upload_dir.mkdir(parents=True, exist_ok=True)
-    file_path = user_upload_dir / filename
-
-    file_path.write_bytes(content)
-    await file.close()
+    file_path = None
 
     try:
-        drugs = extract_drug_names(str(file_path))
-
-        if len({drug.strip().lower() for drug in drugs if drug.strip()}) < 2:
+        # Require exactly one input method
+        if file is not None and manual_drugs and manual_drugs.strip():
             raise HTTPException(
                 status_code=400,
-                detail="At least two different drugs are required"
+                detail="Choose either PDF upload or manual drug input, not both."
             )
 
+        if file is None and not manual_drugs:
+            raise HTTPException(
+                status_code=400,
+                detail="Please upload a PDF or enter drug names."
+            )
+
+        # Process PDF if provided
+        if file is not None:
+            if Path(file.filename or "").suffix.lower() != ".pdf":
+                raise HTTPException(
+                    status_code=400,
+                    detail="Only PDF files are allowed"
+                )
+
+            content = await file.read(MAX_FILE_SIZE + 1)
+
+            if len(content) > MAX_FILE_SIZE:
+                raise HTTPException(
+                    status_code=413,
+                    detail="File exceeds the 5 MB limit"
+                )
+
+            if not content.startswith(b"%PDF-"):
+                raise HTTPException(
+                    status_code=400,
+                    detail="Invalid PDF file"
+                )
+
+            filename = f"{uuid.uuid4()}.pdf"
+
+            user_upload_dir = UPLOAD_DIR / str(current_user.id)
+            user_upload_dir.mkdir(parents=True, exist_ok=True)
+
+            file_path = user_upload_dir / filename
+            file_path.write_bytes(content)
+
+        # Prepare drug names
+        drugs = prepare_drug_names(
+            pdf_path=str(file_path) if file_path else None,
+            manual_drugs=manual_drugs
+        )
+
     except HTTPException:
-        file_path.unlink(missing_ok=True)
+        if file_path:
+            file_path.unlink(missing_ok=True)
         raise
 
+    except ValueError as err:
+        if file_path:
+            file_path.unlink(missing_ok=True)
+
+        raise HTTPException(
+            status_code=400,
+            detail=str(err)
+        )
+
     except Exception:
-        file_path.unlink(missing_ok=True)
-        raise HTTPException(status_code=400, detail="Could not extract drugs from PDF")
+        if file_path:
+            file_path.unlink(missing_ok=True)
+
+        raise HTTPException(
+            status_code=400,
+            detail="Could not process the provided input"
+        )
+
+    finally:
+        if file is not None:
+            await file.close()
 
     def event_generator():
         yield format_sse({
             "event": "started",
             "data": {
-                "filename": file.filename,
+                "filename": file.filename if file else None,
                 "drugs": drugs
             }
         })
